@@ -133,7 +133,7 @@ class BaseDevice(device.PhysicalDevice):
     def on_connect(self):
         super().on_connect()
         for entity in (
-            _entity for _entity in self.entities_iterable if not _entity.available
+            _entity for _entity in self._entities_connect() if not _entity.available
         ):
             entity.set_available()
 
@@ -146,6 +146,10 @@ class BaseDevice(device.PhysicalDevice):
             entity.set_unavailable()
 
     # interface: self
+    def _entities_connect(self) -> "Iterable[Entity]":
+        """The entities made available when this device connects."""
+        return self.entities_iterable
+
     # device_registry = NotImplemented
     # device_entry = NotImplemented
     # device_info = NotImplemented

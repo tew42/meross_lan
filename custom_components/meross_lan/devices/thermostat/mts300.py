@@ -1,6 +1,5 @@
 from typing import TYPE_CHECKING, override
 
-from homeassistant.components import calendar
 from homeassistant.components.climate import const as hacc
 
 from . import (
@@ -14,7 +13,6 @@ from . import (
     mn,
     mn_t,
 )
-from ...calendar import MtsSchedule
 from ...helpers import reverse_lookup
 from ...helpers.schedule import KEY_COOL, KEY_HEAT
 from ...switch import EmulatedSwitch
@@ -63,12 +61,6 @@ class Mts300Climate(MtsThermostatClimate):
             2: "Internal sensor",  # almost sure
         }
 
-    class Schedule(MtsSchedule):
-        # read-only: editing [minutes, heat, cool] entries is not supported yet
-        _attr_supported_features = calendar.CalendarEntityFeature(0)
-
-        __slots__ = ()
-
     if TYPE_CHECKING:
         # overrides
         ns_value: mt.thermostat.ModeC_C
@@ -92,7 +84,6 @@ class Mts300Climate(MtsThermostatClimate):
     # schedule entries carry [minutes, heat, cold], exposed as 'heat'/'cool'.
     # Writing them is unconfirmed: only schedule reads were ever traced.
     SCHEDULE_KEYS = (KEY_HEAT, KEY_COOL)
-    # TODO: customize parsing of native payload since we have 2 temperatures
     MTS_MODE_TO_PRESET_MAP = {
         mc.MTS300_WORK_MANUAL: MtsThermostatClimate.Preset.CUSTOM,
         mc.MTS300_WORK_SCHEDULE: MtsThermostatClimate.Preset.AUTO,

@@ -16,10 +16,10 @@ except ImportError:
 
 from custom_components.meross_lan import const as mlc
 from custom_components.meross_lan.helpers import schedule as schedule_sync
-from custom_components.meross_lan.calendar import MtsSchedule
 from custom_components.meross_lan.helpers.schedule import (
     HA_SCHEDULE_WEEKDAY,
     MTS_SCHEDULE_WEEKDAY,
+    MtsSchedule,
     ScheduleHelperSelect as Select,
     ScheduleSyncSensor as Sensor,
     native_equal,

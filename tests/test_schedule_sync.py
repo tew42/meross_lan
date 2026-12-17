@@ -24,8 +24,8 @@ from custom_components.meross_lan.devices.thermostat import (
     MtsTempUnit,
 )
 from custom_components.meross_lan.devices.thermostat.mts960 import Mts960Climate
-from custom_components.meross_lan.calendar import MtsSchedule
 from custom_components.meross_lan.helpers.schedule import (
+    MtsSchedule,
     ScheduleHelperSelect as Select,
     ScheduleSyncSensor as Sensor,
     _helper_storage,
@@ -1184,3 +1184,30 @@ async def test_schedule_sync_drift_inputs(request, hass: "HomeAssistant"):
             assert len(ctx.set_payloads) == 2
             assert ctx.emulator_schedule() == ctx.compile(OTHER_SCHEDULE)
             assert ctx.sensor_state().state == Sensor.STATE_SYNCED
+
+
+@pytest.mark.parametrize(
+    "device_type, calendar_ids",
+    [
+        (mc.TYPE_MSH300, ("01008C11_schedule", "0100783A_schedule")),
+        (mc.TYPE_MTS200, ("0_schedule",)),
+    ],
+)
+async def test_calendar_entities_removed(
+    request, hass: "HomeAssistant", device_type: str, calendar_ids: tuple[str, ...]
+):
+    """The registry entries of the removed calendar entities are dropped on setup."""
+    async with helpers.DeviceContext(request, hass, device_type) as context:
+        ent_reg = er.async_get(hass)
+        calendars = [
+            ent_reg.async_get_or_create(
+                "calendar",
+                mlc.DOMAIN,
+                f"{context.device_id}_{calendar_id}",
+                config_entry=context.config_entry,
+            )
+            for calendar_id in calendar_ids
+        ]
+        await context.async_setup()
+        for calendar in calendars:
+            assert not ent_reg.async_get(calendar.entity_id)

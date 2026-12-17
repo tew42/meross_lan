@@ -13,6 +13,8 @@ from .helpers.schedule import (
     KEY_COOL,
     KEY_TEMPERATURE,
     ScheduleHelperSelect,
+    SchedulePullButton,
+    SchedulePushButton,
     ScheduleSyncSensor,
     async_register_services,
     schedule_device_fahrenheit,
@@ -485,6 +487,8 @@ class MtsClimate(ParserEntity, climate.ClimateEntity):
         # sensor first: the select references it
         self.sensor_schedule_sync = ScheduleSyncSensor(self)
         self.select_schedule_helper = ScheduleHelperSelect(self)
+        SchedulePullButton(self.select_schedule_helper)
+        SchedulePushButton(self.select_schedule_helper)
         async_register_services(self.parent.parent.hass)
         self.sensor_current_temperature = SensorParser(
             self,
